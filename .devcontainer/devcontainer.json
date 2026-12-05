@@ -1,0 +1,7 @@
+{
+  "name": "ad-aggregator",
+  "build": { "dockerfile": "../Dockerfile", "context": ".." },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
+  "workspaceFolder": "/app",
+  "mounts": ["source=adagg-data,target=/data,type=volume"]
+}

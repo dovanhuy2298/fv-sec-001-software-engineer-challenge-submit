@@ -1,0 +1,24 @@
+Benchmark: full dataset run
+Environment: Docker Desktop (WSL2), Docker Engine 27.3.1, image python:3.12-slim (Python 3.12), cgroup v1
+Input: /data/ad_data.csv from named volume adagg-data (1,043,304,870 bytes, 26,843,544 rows), mounted read-only
+Command: python aggregator.py --input /data/ad_data.csv --output results/
+
+Run 1 (in-process measurement, wrapper calls ad_aggregator.cli.main then reads getrusage):
+  wall time        : 92.08 s
+  ru_maxrss        : 19016 KiB (about 18.6 MiB)
+  exit code        : 0
+  malformed rows   : 0 skipped
+
+Run 2 (cross-check, throwaway container with GNU time installed via apt-get; not part of the image):
+  /usr/bin/time -v python aggregator.py --input /data/ad_data.csv --output /tmp/out
+  Elapsed (wall)   : 1:32.14
+  Max resident set : 19068 KiB (about 18.6 MiB)
+  Exit status      : 0
+  ru_maxrss and time -v agree within 52 KiB (same kernel counter).
+
+Independent cross-check of both top-10 lists:
+  A separate throwaway script (not committed) read the same file in a separate container
+  (tail | cut | one-pass aggregation with Decimal for spend, exact rational ordering for
+  CTR, Decimal CPA, ties broken by campaign_id) and wrote its own top 10 CTR and top 10 CPA.
+  Result: both files are byte-identical to results/top10_ctr.csv and results/top10_cpa.csv.
+  MATCH.
